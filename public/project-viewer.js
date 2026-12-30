@@ -4,7 +4,8 @@
       name:"Bowcast",
       field:"Atmospheric physics · software",
       url:"https://bowcast.app",
-      source:"https://github.com/thesunnyshams/bowcast-web",
+      source:"https://github.com/thesunnyshams/bowcast-app",
+      sourceLabel:"Project page",
       description:"Live worldwide rainbow forecast"
     },
     "black-hole-census": {
@@ -12,6 +13,7 @@
       field:"Astronomy · data engineering",
       url:"/blackhole-census/",
       source:"https://github.com/thesunnyshams/black-hole-census",
+      sourceLabel:"Source",
       description:"Live uncertainty-first field guide"
     }
   };
@@ -58,6 +60,7 @@
     outbound.href = project.url;
     outbound.textContent = "Open " + project.name;
     source.href = project.source;
+    source.textContent = project.sourceLabel;
 
     if (frame.src !== project.url && frame.src !== project.url + "/") {
       delete frame.dataset.loadState;
