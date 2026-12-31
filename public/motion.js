@@ -25,58 +25,115 @@
 
   /* ---- reveals ----------------------------------------------------------- */
 
-  function reveal(items, trigger) {
-    if (!items.length) return;
-    gsap.from(items, {
-      opacity: 0,
-      y: 14,
-      duration: 0.62,
-      ease: "power3.out",
-      stagger: 0.055,
-      scrollTrigger: {
-        trigger: trigger,
-        start: "top 88%",
-        once: true
-      }
-    });
+  /* Root cause of the "blank gaps while scrolling" bug: GSAP's default lag
+     smoothing treats any frame gap over 500 ms as a hiccup and advances its
+     clock by only 33 ms. On a throttled or busy tab (a visible tab can still
+     run at a few frames a second) a 0.6 s tween with a 55 ms per-child
+     stagger then took many seconds of wall time, so the reader was looking at
+     text that was still fading in. Tweens now follow the wall clock, run as
+     one unit per entry, and each one is force-completed if it overstays. */
+  gsap.ticker.lagSmoothing(0);
+
+  var DURATION = 0.4;
+  var MAX_STAGGER_TOTAL = 0.16;
+  var OVERSTAY_MS = 900;
+  var viewport = function () { return window.innerHeight || document.documentElement.clientHeight; };
+
+  var revealed = [];
+  var tweens = [];
+
+  /* Anything already on screen, or above it (a reload part-way down the page),
+     is left alone: it is never hidden, so nothing the reader can see waits on
+     an animation. Only content still below the fold is revealed. */
+  function belowFold(node) {
+    return node.getBoundingClientRect().top > viewport() * 0.92;
   }
 
-  /* Everything the reveal touches, kept so a failure part-way through can be
+  function reveal(items, trigger) {
+    if (!items.length || !belowFold(trigger)) return;
+    revealed = revealed.concat(items);
+    var tween = gsap.from(items, {
+      opacity: 0,
+      y: 10,
+      duration: DURATION,
+      ease: "power3.out",
+      stagger: items.length > 1 ? Math.min(0.04, MAX_STAGGER_TOTAL / (items.length - 1)) : 0,
+      clearProps: "opacity,transform",
+      scrollTrigger: {
+        trigger: trigger,
+        start: "top bottom+=60",
+        once: true,
+        onEnter: function () {
+          window.setTimeout(function () { tween.progress(1); }, OVERSTAY_MS);
+        }
+      }
+    });
+    tweens.push(tween);
+  }
+
+  /* Everything the reveal touches is kept so a failure part-way through can be
      undone. gsap.from hides its targets the moment it is called; if the loop
      then threw, the page would be left with invisible sections and no way back.
      Clearing props is the difference between a degraded page and a blank one. */
-  var revealed = [];
+  function restoreAll() {
+    tweens.forEach(function (tween) { tween.kill(); });
+    if (revealed.length) gsap.set(revealed, { clearProps: "all" });
+  }
 
   try {
     document.querySelectorAll("[data-reveal-group]").forEach(function (group) {
-      var items = Array.prototype.filter.call(group.children, function (child) {
+      /* A whole entry, section or block arrives as one unit. Only the page
+         header and footer, which are short, stagger their children. */
+      var asUnit = !/^(HEADER|FOOTER)$/.test(group.tagName);
+      var items = asUnit ? [group] : Array.prototype.filter.call(group.children, function (child) {
         return child.tagName !== "SCRIPT" && !child.hasAttribute("hidden");
       });
-      revealed = revealed.concat(items);
       reveal(items, group);
     });
 
     document.querySelectorAll("[data-reveal]").forEach(function (item) {
-      if (item.parentElement && item.parentElement.hasAttribute("data-reveal-group")) return;
-      revealed.push(item);
+      if (item.closest("[data-reveal-group]")) return;
       reveal([item], item);
     });
   } catch (error) {
-    if (revealed.length) gsap.set(revealed, { clearProps: "all" });
+    restoreAll();
+  }
+
+  /* Trigger positions are measured once, at setup. Web fonts swapping in and
+     reading.js writing its label both change layout afterwards, so positions
+     go stale and reveals fire late. Refresh after fonts load, after the window
+     load event, whenever a script announces a layout change, and whenever the
+     document itself changes height. Debounced into one refresh. */
+  var refreshTimer = 0;
+  function scheduleRefresh() {
+    window.clearTimeout(refreshTimer);
+    refreshTimer = window.setTimeout(function () { ScrollTrigger.refresh(); }, 80);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleRefresh);
+  window.addEventListener("load", scheduleRefresh);
+  document.addEventListener("layout:changed", scheduleRefresh);
+  if (window.ResizeObserver) {
+    var lastHeight = document.documentElement.scrollHeight;
+    new ResizeObserver(function () {
+      var height = document.documentElement.scrollHeight;
+      if (Math.abs(height - lastHeight) < 2) return;
+      lastHeight = height;
+      scheduleRefresh();
+    }).observe(document.body);
   }
 
   /* reveal.js carried a timed fallback in case its observer never answered.
      The same guarantee is needed here, for a different reason: GSAP hides its
      targets synchronously but restores them on a requestAnimationFrame ticker.
      If that ticker never runs, the page is left blank rather than merely
-     unanimated. So if the ticker has not advanced while the page has been
+     unanimated. So if the ticker has barely advanced while the page has been
      visible, the reveal is abandoned and every target put back. Checked again
      on unhide, because a tab loaded in the background has a paused ticker and
      is the ordinary way to hit this. */
   function guardReveal() {
     if (document.hidden || !revealed.length) return;
-    if (gsap.ticker.frame > 20) return;
-    gsap.set(revealed, { clearProps: "all" });
+    if (gsap.ticker.frame > 3) return;
+    restoreAll();
   }
   window.setTimeout(guardReveal, 2500);
   document.addEventListener("visibilitychange", function () {

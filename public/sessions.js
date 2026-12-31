@@ -87,12 +87,6 @@
     button.setAttribute("aria-controls", player.id);
     button.setAttribute("aria-label", "Play here: " + label(row));
 
-    var separator = document.createElement("span");
-    separator.className = "session-sep";
-    separator.setAttribute("aria-hidden", "true");
-    separator.textContent = "·";
-
-    actions.insertBefore(separator, actions.firstChild);
     actions.insertBefore(button, actions.firstChild);
 
     button.addEventListener("click", function () {

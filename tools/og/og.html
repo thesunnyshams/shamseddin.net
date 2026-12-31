@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Open Graph image source</title>
+<!-- Source for public/assets/og.png. Render with:
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --virtual-time-budget=3000 --screenshot=public/assets/og.png file://$PWD/tools/og/og.html -->
+<link rel="stylesheet" href="../../public/tokens/fonts.css">
+<style>
+  html,body{margin:0;height:100%}
+  body{
+    width:1200px;height:630px;box-sizing:border-box;
+    background:#0B0E13;color:#E9EBEE;
+    padding:88px 96px 80px;
+    display:flex;flex-direction:column;justify-content:space-between;
+    font-family:var(--font-serif);
+  }
+  .name{
+    margin:0;font-weight:400;font-size:112px;line-height:1.02;letter-spacing:-0.02em;
+    font-variation-settings:"opsz" 72;
+  }
+  .line{
+    margin:36px 0 0;max-width:760px;
+    font-size:34px;line-height:1.35;color:#AEB4BD;
+    font-variation-settings:"opsz" 24;
+  }
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:48px}
+  .url{font-family:var(--font-mono);font-weight:500;font-size:24px;letter-spacing:0.04em;color:#E9EBEE}
+  svg{display:block;width:420px;height:24px;overflow:visible}
+</style>
+</head>
+<body>
+  <div>
+    <h1 class="name">Shamseddin<br>Alsheikh</h1>
+    <p class="line">I get curious, then I build. Most of what I have made and led started as a question I had.</p>
+  </div>
+  <div class="foot">
+    <span class="url">shamseddin.net</span>
+    <svg viewBox="0 0 420 24" aria-hidden="true">
+      <g stroke="#8A939F" stroke-width="1.5" fill="none">
+        <path d="M1 4v16M419 4v16M1 12h418"/>
+      </g>
+      <circle cx="300" cy="12" r="6" fill="#57C7B8"/>
+    </svg>
+  </div>
+</body>
+</html>

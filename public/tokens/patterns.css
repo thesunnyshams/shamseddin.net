@@ -149,8 +149,7 @@ section.record article.entry:last-of-type{border-bottom:1px solid var(--rule-def
   line-height:1.4;
   color:var(--text-secondary);
 }
-.field-sep{color:var(--text-tertiary)}
-.field>span:not(.field-sep){white-space:nowrap}
+.field>span{white-space:nowrap}
 
 /* ---- figure row: a real number, its mark, and where it came from --------- */
 /* Sits after the prose, not before it: a figure is evidence for a claim, not
@@ -179,7 +178,7 @@ section.record article.entry:last-of-type{border-bottom:1px solid var(--rule-def
 
 /* ---- footer -------------------------------------------------------------- */
 
-.footer-links{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.footer-links{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4)}
 .footer-foot{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
   gap:var(--space-4);
@@ -206,6 +205,7 @@ section.record article.entry:last-of-type{border-bottom:1px solid var(--rule-def
   min-height:44px;padding:0;
   color:var(--text-tertiary);cursor:pointer;
 }
+.theme-option{transition:color var(--duration-fast) var(--ease)}
 .theme-option:hover{color:var(--text-primary)}
 .theme-option--on{color:var(--text-primary)}
 .theme-option input{

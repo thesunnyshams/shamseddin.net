@@ -2,14 +2,13 @@
   var projects = {
     bowcast: {
       name:"Bowcast",
-      field:"Atmospheric physics · software",
+      field:"Atmospheric physics, software",
       url:"https://bowcast.app",
-      source:"https://github.com/thesunnyshams/bowcast-web",
       description:"Live worldwide rainbow forecast"
     },
     "black-hole-census": {
       name:"Black Hole Census",
-      field:"Astronomy · data engineering",
+      field:"Astronomy, data engineering",
       url:"/blackhole-census/",
       source:"https://github.com/thesunnyshams/black-hole-census",
       description:"Live uncertainty-first field guide"
@@ -53,11 +52,13 @@
     });
 
     title.textContent = project.name;
-    meta.textContent = project.field + " · " + project.description;
+    meta.textContent = project.field + ". " + project.description;
     status.textContent = "Loading live preview";
     outbound.href = project.url;
     outbound.textContent = "Open " + project.name;
-    source.href = project.source;
+    /* Bowcast's code is private, so it has no source link to offer. */
+    source.hidden = !project.source;
+    if (project.source) source.href = project.source;
 
     if (frame.src !== project.url && frame.src !== project.url + "/") {
       delete frame.dataset.loadState;
@@ -67,7 +68,7 @@
       armLoadBudget();
     } else if (frame.dataset.loadState === "received") {
       shell.classList.remove("is-switching");
-      status.textContent = "Preview response received. If the frame is blank, open the full project.";
+      status.textContent = "";
     } else if (frame.dataset.loadState === "unavailable") {
       markUnavailable();
     } else {
@@ -101,9 +102,17 @@
     clearTimeout(loadBudget);
     frame.dataset.loadState = "received";
     shell.classList.remove("is-switching");
-    status.textContent = "Preview response received. If the frame is blank, open the full project.";
+    status.textContent = "";
   });
   frame.addEventListener("error", markUnavailable);
+
+  /* Switching projects rewrites the title and status text, which can change
+     the viewer's height. Tell motion.js to re-measure its triggers. */
+  selectors.forEach(function (selector) {
+    selector.addEventListener("click", function () {
+      document.dispatchEvent(new CustomEvent("layout:changed"));
+    });
+  });
 
   var requested = new URL(window.location.href).searchParams.get("project");
   selectProject(projects[requested] ? requested : "bowcast", false);

@@ -13,13 +13,19 @@ public/
   about.html    biography and working principles
   style.css     Interval design-system entry point
   theme.js      dark/light theme control, dark by default whatever the system says
-  reading.js    live Bowcast reading with an honest no-data fallback
+  reading.js    live Bowcast sentence (highest chance now), left as plain text if it fails
   motion.js     GSAP scroll reveals and the margin reticle, both with fallbacks
   sessions.js   click-to-load players, one at a time, unloaded on close
   project-viewer.js interactive project selection
-  assets/       self-hosted fonts, real project marks and credential evidence
-  tokens/       visual foundations and component patterns
+  404.html, robots.txt, sitemap.xml, apple-touch-icon.png
+  assets/       WOFF2 font subsets (versioned names, cached for a year), project marks,
+                og.png share image and credential evidence
+  tokens/       visual foundations and component patterns (transitions.css: page transitions)
   vendor/       GSAP and ScrollTrigger, self-hosted (see Dependencies)
+tools/
+  preview.py    local preview server, follows the redirects and rewrites in vercel.json
+  og/           source for assets/og.png, rendered once with headless Chrome
+  charts/       build.py draws the three static charts in ggplot2 theme_bw style from data.json
 vercel.json     serves public/ at the domain root, no build step
 ```
 
@@ -27,7 +33,7 @@ vercel.json     serves public/ at the domain root, no build step
 It is local only: `.gitignore` keeps it out of this public repo, and the reason is in that file.
 
 There is no framework and no generator on purpose. The site remains readable when JavaScript is
-unavailable. JavaScript remembers the chosen theme, upgrades the static no-data forecast from
+unavailable. JavaScript remembers the chosen theme, fills in one live sentence from
 Bowcast's public endpoint, switches the live project preview, mounts the session players on
 request, and adds optional scroll reveals and the margin reticle.
 
@@ -53,8 +59,7 @@ There are currently no visible placeholder chips. Confirm that remains true with
 rg -n 'class="todo"' public
 ```
 
-The climate plan's unpublished figures remain an honest unquantified state. The Race Rocks entry is
-a summary by the owner's choice: the delivered report is not published. The Bowcast reading retains its pre-rendered no-data state when the endpoint
+The climate plan's unpublished figures remain an honest unquantified state. The Race Rocks entry publishes its headline figures, the threshold curve and the monthly wind and current breakdown, with the owner's approval (December 2026); the delivered report itself is not published. The Bowcast reading retains its pre-rendered no-data state when the endpoint
 fails, times out, or returns invalid data.
 
 ## Conventions
@@ -75,7 +80,7 @@ fails, times out, or returns invalid data.
 ## Local preview
 
 ```bash
-python3 -m http.server 4321 --directory public
+python3 tools/preview.py 4321
 ```
 
 Then open http://localhost:4321

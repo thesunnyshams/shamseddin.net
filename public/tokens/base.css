@@ -49,7 +49,29 @@ nav[aria-label="Primary"] a{
   color:var(--text-tertiary);
   text-decoration:none;
 }
-nav[aria-label="Primary"] a:hover{color:var(--text-primary)}
+nav[aria-label="Primary"] a{
+  text-decoration-line:underline;
+  text-decoration-color:transparent;
+  text-decoration-thickness:1px;
+  text-underline-offset:6px;
+  transition:color var(--duration-fast) var(--ease),text-decoration-color var(--duration-fast) var(--ease),text-underline-offset var(--duration-fast) var(--ease);
+}
+nav[aria-label="Primary"] a:hover{color:var(--text-primary);text-decoration-color:var(--hairline-strong);text-underline-offset:8px}
+nav[aria-label="Primary"] a[aria-current="page"]:hover{text-decoration-color:transparent}
+
+/* Phones: one line at 375px and 320px. Smaller gaps and tracking, a 12px
+   size, and every link keeps its 44px-tall hit area. */
+@media (max-width:640px){
+  nav[aria-label="Primary"]{
+    flex-wrap:nowrap;
+    justify-content:space-between;
+    gap:var(--space-2);
+    font-size:12px;
+    letter-spacing:0.03em;
+    white-space:nowrap;
+  }
+  nav[aria-label="Primary"] a{min-height:44px}
+}
 nav[aria-label="Primary"] a[aria-current="page"]{color:var(--text-primary)}
 
 /* ---- display and headings ------------------------------------------------ */
@@ -143,7 +165,9 @@ article p.meta{color:var(--text-tertiary)}
   }
   article.entry>*,article.project>*{grid-column:2}
   article.entry>.meta:first-of-type,article.project>.meta:first-of-type{
-    grid-column:1;grid-row:1;
+    /* Spans the whole entry, so a tall rail note never pushes the title away
+       from its own text. Rows past the last child are empty and add no height. */
+    grid-column:1;grid-row:1 / span 40;
     margin:0;
     padding-top:0.55em;
     text-align:left;
@@ -162,9 +186,9 @@ a{
   text-decoration-thickness:1px;
   text-underline-offset:3px;
   text-decoration-color:color-mix(in srgb,var(--link) 50%,transparent);
-  transition:color var(--duration-fast) var(--ease),text-decoration-color var(--duration-fast) var(--ease);
+  transition:color var(--duration-fast) var(--ease),text-decoration-color var(--duration-fast) var(--ease),text-underline-offset var(--duration-fast) var(--ease);
 }
-a:hover{color:var(--link-hover);text-decoration-color:var(--link-hover)}
+a:hover{color:var(--link-hover);text-decoration-color:var(--link-hover);text-underline-offset:4px}
 
 h3 a{color:var(--text-primary);text-decoration-color:var(--hairline-strong)}
 h3 a:hover{color:var(--text-primary);text-decoration-color:var(--accent)}

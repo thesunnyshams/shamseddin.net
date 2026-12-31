@@ -1,0 +1,28 @@
+/* Page transitions: native cross-document View Transitions (Chrome 126+,
+   Safari 18.2+). Everywhere else, and under reduced motion, this block does
+   not apply and navigation is an ordinary page load.
+
+   Three moving parts, all short:
+   - the page crossfades (root);
+   - the h1 fades with a few pixels of vertical travel, so the title feels
+     handed over rather than swapped;
+   - the nav point (the dot beside the current page) slides to its new item. */
+
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+
+  ::view-transition-group(root){animation-duration:200ms;animation-timing-function:var(--ease)}
+  ::view-transition-old(root),
+  ::view-transition-new(root){animation-duration:200ms;animation-timing-function:var(--ease)}
+
+  h1{view-transition-name:page-title}
+  ::view-transition-group(page-title){animation:none}
+  ::view-transition-old(page-title){animation:vt-title-out 140ms var(--ease) both}
+  ::view-transition-new(page-title){animation:vt-title-in 220ms var(--ease) 60ms both}
+
+  .nav-dot{view-transition-name:nav-point}
+  ::view-transition-group(nav-point){animation-duration:240ms;animation-timing-function:var(--ease-reveal)}
+}
+
+@keyframes vt-title-out{to{opacity:0;transform:translateY(-4px)}}
+@keyframes vt-title-in{from{opacity:0;transform:translateY(6px)}}

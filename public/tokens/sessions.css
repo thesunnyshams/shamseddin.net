@@ -36,7 +36,6 @@
   margin:var(--space-4) 0 0;
   font-family:var(--font-mono);
 }
-.session-sep{color:var(--text-tertiary)}
 
 /* Both controls are 14px mono, which is a 26px target. The tap target is grown
    upward into the space above the line and pulled back with a matching negative
